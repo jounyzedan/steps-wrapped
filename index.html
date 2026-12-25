@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steps Wrapped</title>
-<meta name="claude:search" content="A year in review for walking, like Spotify Wrapped or Strava Year in Sport but for daily steps. Drop in an Apple Health, Garmin, Fitbit, Google Fit, Samsung Health or Health Connect export and get a footprint for every day, story cards and a shareable picture. Files are read in the browser. Bright yellow, blue and red poster look.">
+<meta name="claude:search" content="A year in review for walking, like Spotify Wrapped or Strava Year in Sport but for daily steps. Drop in an Apple Health, Garmin, Fitbit, Google Fit, Samsung Health or Health Connect export and get a footprint for every day, story cards and pictures to share as a story or post, in four colour themes. Files are read in the browser. Bright yellow, blue and red poster look.">
 <meta name="description" content="Your year of walking, one footprint a day. Free, and your step data never leaves your device.">
 <meta property="og:title" content="Steps Wrapped">
 <meta property="og:description" content="Your year of walking, one footprint a day. Works with Apple Health, Garmin and Android exports.">
@@ -58,7 +58,7 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 #story{background:var(--ink);color:var(--bg)}#story header .act{flex:none!important;flex-wrap:nowrap}#story header{display:flex;justify-content:space-between;align-items:center;gap:16px}#story button{border-color:currentColor;color:inherit;width:48px;padding:0;font-size:22px}
 #cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;padding-bottom:12px;scroll-behavior:smooth}
 .card{flex:0 0 min(350px,84vw);height:480px;scroll-snap-align:start;border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative}
-.card h3{font-size:18px;font-weight:700;margin:0;line-height:1.25}.card .n{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.035em}.card .n.w{font-size:44px}
+.card .sh{position:absolute;top:14px;right:14px;width:44px!important;height:44px;border:0!important;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);display:grid;place-items:center}.card .sh svg{flex:none;width:22px;height:22px}.card h3{padding-right:44px;min-height:32px;font-size:18px;font-weight:700;margin:0;line-height:1.25}.card .n{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.035em}.card .n.w{font-size:44px}
 .card p{font-size:17px;line-height:1.4}.card .fill{flex:1;display:flex;align-items:end;gap:6px}.card .fill>div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;font-weight:500}
 .card i{display:block;border-radius:8px 8px 3px 3px;background:currentColor;opacity:.5;min-height:3px}.card .max i{opacity:1}
 @media(max-width:600px){#cards{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}.card{height:440px}}
@@ -69,10 +69,19 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 <div id="cards" tabindex="0" aria-label="Story cards"></div></section>
 
 <style>
-#share{background:#2549d8;color:#fff}#share>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px;align-items:center}
-#share img{width:100%;height:auto;max-width:400px;border-radius:22px;display:block;justify-self:center}#share p{margin:14px 0 20px}#share button{border-color:#fff;background:#fff;color:#1b37ad;font-weight:700}
+#share{background:#2549d8;color:#fff;--ink:#fff;--bg:#1b37ad;--hot:#ffcb2e}#share>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px;align-items:center}
+#shot{height:auto;width:auto;max-width:100%;max-height:min(680px,82vh);border-radius:22px;display:block;justify-self:center}#share p{margin:12px 0 0}
+#opts{display:grid;gap:16px;margin:20px 0}#opts label,#opts .g{display:grid;gap:6px;font-size:14px;font-weight:500}#opts select{width:100%;max-width:400px}
+#opts .g>div{display:flex;flex-wrap:wrap;gap:8px}#themes button{display:inline-flex;align-items:center;gap:8px}#themes i{width:20px;height:20px;border-radius:50%;border:2px solid #fff}
+#go{display:flex;flex-wrap:wrap;gap:10px}#go button{background:#fff;color:#1b37ad;font-weight:700;min-height:50px;padding-inline:22px}
+@media(max-width:600px){#go button{flex:1}#shot{max-height:70vh}}
 </style>
-<section class="band" id="share"><div><div><h2>One picture to send around</h2><p>It holds the total, distance, best day, streak and all your footprints. It shows no locations and no other health data.</p><button id="save" hidden>Save picture</button><p id="smsg" role="status">On a phone, press and hold the picture to save it.</p></div><img id="shot" alt="Shareable summary of your steps" width="1080" height="1350"><canvas id="pic" width="1080" height="1350" hidden></canvas></div></section>
+<section class="band" id="share"><div><div><h2>Share any part of it</h2><p>Pick a card, a shape and a colour. Pictures show step numbers and dates only, never locations.</p>
+<div id="opts"><label>Picture<select id="pick"></select></label>
+<div class="g"><span id="fl">Shape</span><div id="fmts" role="group" aria-labelledby="fl"><button data-f="story">Story, 9:16</button><button data-f="post">Post, 4:5</button></div></div>
+<div class="g"><span id="tl">Colour</span><div id="themes" role="group" aria-labelledby="tl"></div></div></div>
+<div id="go"><button id="send" hidden>Share</button><button id="save" hidden>Save picture</button></div><p id="smsg" role="status">On a phone, press and hold the picture to save it.</p></div>
+<img id="shot" alt="Preview of the picture to share"><canvas id="pic" hidden></canvas></div></section>
 
 <style>
 #how{background:var(--panel)}#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}#guide{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));padding:0;margin:0;list-style:none;counter-reset:s}
@@ -334,7 +343,7 @@ function sample() {
   const S = H.reduce((a, b) => a + b); hours[y] = [H.map((h, i) => tot[0] * h / S), H.map((h, i) => i === 18 ? tot[1] * .3 : 0)];
   return { days, hours, from: [] };
 }
-let st = { data: null, year: null, mode: 'all', goal: 8000, unit: 'mi', len: 74 }, demo = sample();
+let st = { data: null, year: null, mode: 'all', goal: 8000, unit: 'mi', len: 74, fmt: 'story', theme: 'sunny' }, demo = sample();
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 const D = () => st.data || demo;
 const years = () => [...new Set(Object.keys(D().days).map(d => date(+d).getUTCFullYear()))].sort((a, b) => a - b);
@@ -384,31 +393,71 @@ const near = e => { const r = $('year').getBoundingClientRect(), x = e.clientX -
 $('year').addEventListener('pointermove', near); $('year').addEventListener('pointerdown', near);
 
 const bars = (v, lab, every = 1) => { const m = Math.max(...v, 1), k = v.indexOf(Math.max(...v)); return `<div class="fill">${v.map((x, i) => `<div class="${i === k ? 'max' : ''}"><i style="height:${x / m * 88}%"></i>${i % every ? '&nbsp;' : lab[i]}</div>`).join('')}</div>`; };
+let C = [], sel = 'summary';
 function cards() {
   const s = S, t = type(s), bm = s.mon.indexOf(Math.max(...s.mon)), bw = s.wd.indexOf(Math.max(...s.wd)), hr = i => i === 0 ? 'midnight' : i === 12 ? 'noon' : i < 12 ? i + ' am' : i - 12 + ' pm';
-  const big = n => `<svg viewBox="-26 -16 52 32" aria-hidden="true"><path d="${SOLE}" fill="currentColor" transform="rotate(-24) scale(.95)"/></svg>`;
-  const C = [
-    ['y', `<h3>${s.sofar ? 'So far in' : 'In'} ${s.y} you took</h3><div class="n">${fmt(s.total)}</div><p>steps${st.mode === 'walk' ? ', not counting runs' : ''}. That’s ${fmt(s.avg)} on an average day.</p>${big()}`],
-    ['b', `<h3>End to end, that’s about</h3><div class="n">${dist(s.km)}</div><p>${route(s.km)}</p><p>At an easy 100 steps a minute, you spent roughly ${fmt(s.total / 6000)} hours on your feet.</p>${big()}`],
-    ['r', `<h3>Your biggest day</h3><div class="n">${fmt(s.best[1])}</div><p>steps on ${long(s.best[0])}, ${(s.best[1] / s.avg).toFixed(1)} times your average. About ${dist(s.best[1] * st.len / 1e5)} in one day.</p>${big()}`],
-    ['p', `<h3>Your strongest month</h3><div class="n">${'January February March April May June July August September October November December'.split(' ')[bm]}</div><p>${fmt(s.mon[bm])} steps a day on average.</p>${bars(s.mon, [...'JFMAMJJASOND'])}`],
-    ['c', `<h3>Your walking day of the week</h3><div class="n">${WDL[bw]}</div><p>${fmt(s.wd[bw])} steps on average.</p>${bars(s.wd, WD)}`],
-    s.hrs && ['b', `<h3>Your busiest hour</h3><div class="n">${hr(s.hrs.indexOf(Math.max(...s.hrs)))}</div><p>More steps start here than at any other time of day.</p>${bars(s.hrs, s.hrs.map((_, i) => i), 6)}`],
-    ['y', `<h3>Longest streak at ${fmt(st.goal)} steps</h3><div class="n">${s.streak} ${s.streak === 1 ? 'day' : 'days'}</div><p>${s.streak ? `${MON[date(s.end - s.streak + 1).getUTCMonth()]} ${date(s.end - s.streak + 1).getUTCDate()} to ${MON[date(s.end).getUTCMonth()]} ${date(s.end).getUTCDate()}. ` : ''}You reached the goal on ${s.hit} of ${s.on.length} days with data.</p>${big()}`],
-    ['r', `<h3>Your walking type</h3><div class="n">${t[0]}</div><p>${t[1]}</p>${big()}`]].filter(Boolean);
-  $('cards').innerHTML = C.map(([c, h]) => `<article class="card ${c}">${h}</article>`).join('');
+  const sole = `<svg viewBox="-26 -16 52 32" aria-hidden="true"><path d="${SOLE}" fill="currentColor" transform="rotate(-24) scale(.95)"/></svg>`;
+  const md = d => `${MON[date(d).getUTCMonth()]} ${date(d).getUTCDate()}`;
+  const icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v7h14v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  C = [
+    { id: 'total', c: 'y', name: 'Total steps', h: `${s.sofar ? 'So far in' : 'In'} ${s.y} you took`, n: fmt(s.total), p: [`steps${st.mode === 'walk' ? ', not counting runs' : ''}. That’s ${fmt(s.avg)} on an average day.`] },
+    { id: 'distance', c: 'b', name: 'Distance', h: 'End to end, that’s about', n: dist(s.km), p: [route(s.km), `At an easy 100 steps a minute, you spent roughly ${fmt(s.total / 6000)} hours on your feet.`] },
+    { id: 'best-day', c: 'r', name: 'Biggest day', h: 'Your biggest day', n: fmt(s.best[1]), p: [`steps on ${long(s.best[0])}, ${(s.best[1] / s.avg).toFixed(1)} times your average. About ${dist(s.best[1] * st.len / 1e5)} in one day.`] },
+    { id: 'month', c: 'p', name: 'Strongest month', h: 'Your strongest month', n: 'January February March April May June July August September October November December'.split(' ')[bm], p: [`${fmt(s.mon[bm])} steps a day on average.`], v: s.mon, l: [...'JFMAMJJASOND'], e: 1 },
+    { id: 'weekday', c: 'c', name: 'Day of the week', h: 'Your walking day of the week', n: WDL[bw], p: [`${fmt(s.wd[bw])} steps on average.`], v: s.wd, l: WD, e: 1 },
+    s.hrs && { id: 'hour', c: 'b', name: 'Busiest hour', h: 'Your busiest hour', n: hr(s.hrs.indexOf(Math.max(...s.hrs))), p: ['More steps start here than at any other time of day.'], v: s.hrs, l: s.hrs.map((_, i) => i), e: 6 },
+    { id: 'streak', c: 'y', name: 'Longest streak', h: `Longest streak at ${fmt(st.goal)} steps`, n: `${s.streak} ${s.streak === 1 ? 'day' : 'days'}`, p: [`${s.streak ? `${md(s.end - s.streak + 1)} to ${md(s.end)}. ` : ''}You reached the goal on ${s.hit} of ${s.on.length} days with data.`] },
+    { id: 'type', c: 'r', name: 'Walking type', h: 'Your walking type', n: t[0], p: [t[1]] }].filter(Boolean);
+  $('cards').innerHTML = C.map(k => `<article class="card ${k.c}"><h3>${k.h}</h3><div class="n">${k.n}</div>${k.p.map(x => `<p>${x}</p>`).join('')}${k.v ? bars(k.v, k.l, k.e) : sole}<button class="sh" data-c="${k.id}" aria-label="Share ${k.name.toLowerCase()}">${icon}</button></article>`).join('');
   for (const n of $('cards').querySelectorAll('.n')) { let f = 58; while (n.scrollWidth > n.clientWidth && f > 28) n.style.fontSize = (f -= 3) + 'px'; }
+  $('pick').innerHTML = [['summary', 'Whole year summary'], ...C.map(k => [k.id, k.name])].map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+  if (sel !== 'summary' && !C.some(k => k.id === sel)) sel = 'summary'; $('pick').value = sel;
   return t;
 }
+/* Shareable pictures. Stories keep the top and bottom 250px clear, where apps put their own buttons. */
+const THEMES = { sunny: ['Sunny', '#ffcb2e', '#1d1712', '#d92a16'], night: ['Night', '#13235f', '#fff3c9', '#ff7a5c'], track: ['Track', '#c92613', '#fff6d8', '#ffcb2e'], blush: ['Blush', '#ffb6d0', '#4a0d28', '#d1123f'] };
+const SITE = 'jounyzedan.github.io/steps-wrapped';
+const mine = x => x.replace(/\byou’re\b/gi, 'I’m').replace(/\byour\b/g, 'my').replace(/\bYour\b/g, 'My').replace(/\byou\b/gi, 'I');
 function picture(t) {
-  const s = S, g = $('pic').getContext('2d'), P = new Path2D(SOLE), F = (w, z) => g.font = `${w} ${z}px Rubik, system-ui, sans-serif`;
-  g.fillStyle = '#ffcb2e'; g.fillRect(0, 0, 1080, 1350); g.fillStyle = '#1d1712'; F(700, 38); g.fillText(`My ${s.y} in steps${st.data ? '' : ' (sample)'}`, 64, 100);
-  let z = 190; do F(900, z -= 4); while (g.measureText(fmt(s.total)).width > 952); g.fillText(fmt(s.total), 58, 270);
-  for (const f of place(s, 64, 952, 312, 27.5, true)) { g.save(); g.translate(f.x, f.y); g.scale(f.k, f.k); g.globalAlpha = f.best || f.hit ? 1 : .42; g.fillStyle = f.best ? '#d92a16' : '#1d1712'; g.fill(P); g.restore(); }
-  g.fillStyle = '#1d1712'; g.fillRect(0, 990, 1080, 360);
-  [['Distance', dist(s.km)], ['Best day', fmt(s.best[1])], ['Longest streak', s.streak + (s.streak === 1 ? ' day' : ' days')], ['Walking type', t[0]]].forEach(([a, b], i) => { const x = i % 2 ? 560 : 64, y = i < 2 ? 1066 : 1220; g.fillStyle = '#ffcb2e'; F(500, 30); g.fillText(a, x, y); g.fillStyle = '#fff6d8'; let q = 60; do F(900, q -= 2); while (g.measureText(b).width > 456); g.fillText(b, x, y + 62); });
-  $('shot').src = $('pic').toDataURL('image/png');
+  const s = S, story = st.fmt !== 'post', W = 1080, H = story ? 1920 : 1350, cv = $('pic'), [, bg, ink, hot] = THEMES[st.theme] || THEMES.sunny;
+  if (cv.height !== H || cv.width !== W) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'), P = new Path2D(SOLE), F = (w, z) => g.font = `${w} ${z}px Rubik, system-ui, sans-serif`, top = story ? 300 : 110, tag = st.data ? '' : ' (sample)';
+  const fit = (x, max, wide) => { let z = max; F(900, z); while (g.measureText(x).width > wide) F(900, z -= 2); return z; };
+  const wrap = (x, wide) => { const L = ['']; for (const w of x.split(' ')) { const q = (L.at(-1) + ' ' + w).trim(); if (g.measureText(q).width > wide && L.at(-1)) L.push(w); else L[L.length - 1] = q; } return L; };
+  g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = ink;
+  const k = C.find(c => c.id === sel);
+  if (!k) {
+    F(700, 40); g.fillText(`My ${s.y} in steps${tag}`, 64, top); const z = fit(fmt(s.total), 190, 952); g.fillText(fmt(s.total), 58, top + 30 + z * .76);
+    const f0 = top + 215, p0 = story ? 1270 : 955;
+    for (const f of place(s, 64, 952, f0, (p0 - 30 - f0) / 24, true)) { g.save(); g.translate(f.x, f.y); g.scale(f.k, f.k); g.globalAlpha = f.best || f.hit ? 1 : .42; g.fillStyle = f.best ? hot : ink; g.fill(P); g.restore(); }
+    g.fillStyle = ink; g.fillRect(0, p0, W, H - p0); g.fillStyle = bg;
+    [['Distance', dist(s.km)], ['Best day', fmt(s.best[1])], ['Longest streak', s.streak + (s.streak === 1 ? ' day' : ' days')], ['Walking type', t[0]]].forEach(([a, b], i) => { const x = i % 2 ? 560 : 64, y = p0 + 72 + (i > 1 ? 140 : 0); F(500, 32); g.fillText(a, x, y); fit(b, 60, 456); g.fillText(b, x, y + 60); });
+    F(500, 30); g.fillText(SITE, 64, p0 + 352);
+  } else {
+    const foot = story ? 1640 : 1290; let y = top;
+    F(700, 40); g.globalAlpha = .75; g.fillText(`My ${s.y} in steps${tag}`, 64, y); g.globalAlpha = 1;
+    F(700, 56); for (const l of wrap(mine(k.h), 952)) g.fillText(l, 64, y += 88);
+    const L = k.id === 'type' ? k.n.split(' ').reduce((a, w) => (a.length && (a.at(-1) + ' ' + w).length < 9 ? a[a.length - 1] += ' ' + w : a.push(w), a), []) : [k.n], z = Math.min(...L.map(l => fit(l, 230, 952)));
+    y += 24; for (const l of L) { F(900, z); g.fillText(l, 58, y += z * .92); }
+    y += 6 + z * .2; for (const x of k.p) { F(500, 46); for (const l of wrap(mine(x), 952)) g.fillText(l, 64, y += 60); y += 22; }
+    const a = y + 50, b = foot - 90, h = b - a;
+    if (k.v) {
+      const m = Math.max(...k.v, 1), q = k.v.indexOf(Math.max(...k.v)), w = 952 / k.v.length, gap = Math.min(16, w * .25); F(700, 34); g.textAlign = 'center';
+      k.v.forEach((v, i) => { const bh = Math.max(6, v / m * (h - 56)), x = 64 + w * i; g.fillStyle = i === q ? hot : ink; g.globalAlpha = i === q ? 1 : .6; g.beginPath(); g.roundRect(x + gap / 2, b - 56 - bh, w - gap, bh, Math.min(14, w / 4, bh / 2)); g.fill(); g.globalAlpha = 1; g.fillStyle = ink; if (!(i % k.e)) g.fillText(k.l[i], x + w / 2, b); }); g.textAlign = 'left';
+    } else { g.save(); g.translate(W / 2, (a + b) / 2); g.rotate(-.42); const f = Math.min(900 / 46, h / 34); g.scale(f, f); g.fillStyle = hot; g.fill(P); g.restore(); }
+    g.fillStyle = ink; F(500, 32); g.fillText(SITE, 64, foot);
+  }
+  $('shot').src = cv.toDataURL('image/png'); $('shot').alt = `Preview: ${k ? k.name : 'whole year summary'}, ${story ? 'story' : 'post'} shape`;
+  for (const b2 of $('fmts').children) b2.setAttribute('aria-pressed', b2.dataset.f === (story ? 'story' : 'post'));
+  $('themes').innerHTML = Object.entries(THEMES).map(([id, x]) => `<button data-t="${id}" aria-pressed="${id === (THEMES[st.theme] ? st.theme : 'sunny')}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('');
 }
+const redraw = () => picture(type(S));
+const pngName = () => `steps-${S.y}-${sel}-${st.fmt === 'post' ? 'post' : 'story'}.png`;
+const png = () => { const b = atob($('shot').src.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Blob([u], { type: 'image/png' }); };
+$('pick').onchange = e => { sel = e.target.value; redraw(); };
+$('fmts').onclick = e => { if (e.target.dataset.f) { st.fmt = e.target.dataset.f; redraw(); keep(); } };
+$('themes').onclick = e => { const b = e.target.closest('button'); if (b) { st.theme = b.dataset.t; redraw(); keep(); $('themes').querySelector('[aria-pressed=true]').focus(); } };
+$('cards').addEventListener('click', e => { const b = e.target.closest('.sh'); if (b) { sel = b.dataset.c; $('pick').value = sel; redraw(); $('share').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
 function render() {
   if (!years().includes(st.year)) st.year = pickYear();
   S = stats();
@@ -462,10 +511,12 @@ $('tabs').onclick = e => { if (e.target.dataset.i) { tab = +e.target.dataset.i; 
 
 if (!window.claude) { // hosted as an ordinary website
   $('save').hidden = false; $('smsg').textContent = '';
-  $('save').onclick = () => $('pic').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `steps-wrapped-${S.y}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('smsg').textContent = 'Saved. If nothing happened, press and hold the picture.'; });
+  $('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(png()); a.download = pngName(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('smsg').textContent = 'Saved. If nothing happened, press and hold the picture.'; };
+  let can = false; try { can = !!navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch {}
+  if (can) { $('send').hidden = false; $('send').onclick = async () => { try { await navigator.share({ files: [new File([png()], pngName(), { type: 'image/png' })] }); } catch (e) { if (e.name !== 'AbortError') $('smsg').textContent = 'Sharing didn’t open. Save the picture instead.'; } }; }
 }
 window.claude?.use?.('downloads').then(dl => { if (!dl) return; $('save').hidden = false; $('smsg').textContent = '';
-  $('save').onclick = () => $('pic').toBlob(async b => { try { await dl.save({ filename: `steps-wrapped-${S.y}.png`, data: b }); $('smsg').textContent = 'Saved.'; } catch { $('smsg').textContent = 'Not saved. You can also press and hold the picture, or right-click it.'; } }); }).catch(() => {});
+  $('save').onclick = async () => { try { await dl.save({ filename: pngName(), data: png() }); $('smsg').textContent = 'Saved.'; } catch { $('smsg').textContent = 'Not saved. You can also press and hold the picture, or right-click it.'; } }; }).catch(() => {});
 const start = o => { try { const s = o?.st || JSON.parse(localStorage.getItem(KEY)); if (s) st = { ...st, ...s }; } catch {} render(); if (st.data) loaded(); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st })); render(); hot?.ready ? hot.ready(start) : start(hot?.data);
 const ro = new ResizeObserver(drawYear); ro.observe($('year'));
