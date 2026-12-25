@@ -26,19 +26,20 @@ option{color:#1d1712;background:#fff}[aria-pressed=true]{background:var(--ink);c
 #top header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
 #top header>div{flex:1 1 380px}#top header p{margin-top:10px}
 .act{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto!important}
-.by{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-weight:500}.by a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;font-size:14px}.by a{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:inherit;font-weight:500;text-decoration:none}.by a:hover{text-decoration:underline}.by svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #msg{margin-top:12px;font-weight:500}#priv{display:flex;gap:10px;align-items:start;margin-top:12px}#priv svg{flex:none;margin-top:1px}
 #msg.bad{color:var(--hot);font-weight:700}
 #year{display:block;width:100%;margin-top:22px;touch-action:pan-y}#year text{font:500 13px Rubik,sans-serif;fill:var(--ink)}
 #read{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;min-height:48px}#read b{font-weight:700}
+#credit{margin-top:14px}
 #set{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px;align-items:end}#set label{display:grid;gap:4px;font-size:14px;font-weight:500}#set input{width:120px}
 #yrs{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:600px){#top .by span{flex:1 0 100%}#top .act,#top .act .pick{width:100%;justify-content:center}#set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#yrs{grid-column:1/-1}#set input,#set select{width:100%}}
+@media(max-width:600px){#top .act,#top .act .pick{width:100%;justify-content:center}#set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#yrs{grid-column:1/-1}#set input,#set select{width:100%}}
 body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 </style>
 <main>
 <section class="band" id="top">
-<header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p><p class="by"><span>Created by @jounyzedan</span> <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p></div>
+<header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p></div>
 <div class="act"><label class="pick" for="file">Add your steps<input class="vh" id="file" type="file" multiple accept=".zip,.xml,.csv,.tsv,.txt,.json,.db,application/zip,application/x-zip-compressed,application/xml,text/xml,text/csv,text/comma-separated-values,text/plain,application/json,application/octet-stream"></label><button id="clear" hidden>Remove my data</button></div></header>
 <p id="msg" role="status">Sample data. Add an export from your watch or phone to see your own year.</p>
 <p id="priv"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1Zm3 0h6V8a3 3 0 0 0-6 0v2Z"/></svg><span><b>Your step data never leaves your device.</b> No upload, no account, no tracking.</span></p>
@@ -51,6 +52,7 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 <label>Distance in<select id="unit"><option value="mi">Miles</option><option value="km">Kilometres</option></select></label>
 <label>Step length, cm<input id="len" type="number" min="30" max="130" step="1"></label>
 </div>
+<p class="by" id="credit"><span>by @jounyzedan</span><a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Instagram</a><a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14h4l3-8 5 13 3-7h5"/></svg>Strava</a></p>
 </section>
 
 <style>
@@ -87,13 +89,13 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 #how{background:var(--panel)}#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}#guide{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));padding:0;margin:0;list-style:none;counter-reset:s}
 #guide li{counter-increment:s;border-top:4px solid var(--ink);padding-top:12px}#guide li::before{content:counter(s);display:block;font-weight:900;font-size:36px;line-height:1.1}
 #gnote{margin-top:20px}#how a{color:inherit;font-weight:700}#facts{display:grid;gap:20px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:36px}#facts h3{margin:0 0 4px;font-size:18px}
-#foot{padding-block:28px}#foot p+p{margin-top:10px;font-size:14px}
+#foot{padding-block:28px}#foot p+p{margin-top:4px;font-size:13px}
 </style>
 <section class="band" id="how"><h2>Get your file</h2><div id="tabs" role="group" aria-label="Device"></div><ol id="guide"></ol><p id="gnote"></p>
 <div id="facts"><div><h3>Phone and watch together</h3><p>When two devices log the same hour, the higher count is used and they are never added up. Totals can differ a little from your app.</p></div>
 <div><h3>Leaving out runs</h3><p>This removes steps taken during recorded running workouts. It works with Apple Health and Garmin’s full export.</p></div>
 <div><h3>Where your data goes</h3><p>Nowhere. Your file is read by this page on your own device. Step totals are kept in this browser so you can come back to them, and “Remove my data” erases them.</p></div></div></section>
-<footer class="band" id="foot"><p class="by">Steps Wrapped was created by @jounyzedan <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p><p>Not affiliated with Garmin, Apple, Strava or any other brand named here.</p></footer>
+<footer class="band" id="foot"><p class="by"><span>Made by @jounyzedan</span><a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>Instagram</a><a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14h4l3-8 5 13 3-7h5"/></svg>Strava</a></p><p>Not affiliated with Garmin, Apple, Strava or any other brand named here.</p></footer>
 </main>
 <script>
 /* Reads step exports entirely in the browser. Nothing here sends data anywhere.
