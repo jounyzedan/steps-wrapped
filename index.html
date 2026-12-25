@@ -40,7 +40,7 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 <main>
 <section class="band" id="top">
 <header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p></div>
-<div class="act"><label class="pick" for="file">Add your steps<input class="vh" id="file" type="file" multiple accept=".zip,.xml,.csv,.tsv,.txt,.json,.db,application/zip,application/x-zip-compressed,application/xml,text/xml,text/csv,text/comma-separated-values,text/plain,application/json,application/octet-stream"></label><button id="clear" hidden>Remove my data</button></div></header>
+<div class="act"><label class="pick" for="file">Add your steps<input class="vh" id="file" type="file" multiple accept=".zip,.xml,.csv,.tsv,.txt,.json,application/zip,application/x-zip-compressed,application/xml,text/xml,text/csv,text/comma-separated-values,text/plain,application/json"></label><button id="clear" hidden>Remove my data</button></div></header>
 <p id="msg" role="status">Sample data. Add an export from your watch or phone to see your own year.</p>
 <p id="priv"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1Zm3 0h6V8a3 3 0 0 0-6 0v2Z"/></svg><span><b>Your step data never leaves your device.</b> No upload, no account, no tracking.</span></p>
 <svg id="year" role="img" aria-label="A footprint for each day of the year, sized by steps"></svg>
@@ -476,7 +476,7 @@ const loaded = () => note(`Showing your steps from ${st.data.from.join(' and ')}
 let busy = false;
 async function add(files) {
   if (busy || !files.length) return;
-  if ([...files].every(f => /^(image|video)\//.test(f.type))) return note('That’s a photo or video. Add the export file from your watch or phone, usually a .zip. The guide below shows how to get it.', true);
+  if (![...files].some(f => /\.(zip|xml|csv|tsv|txt|json|db)$/i.test(f.name))) return note('That file type can’t hold steps. Add the export file from your watch or phone, usually a .zip. The guide below shows how to get it.', true);
   if (!window.DecompressionStream) return note('This browser is too old to open zip exports. Update it, or try the latest Safari, Chrome or Firefox.', true);
   busy = true;
   try {
