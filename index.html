@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Steps Wrapped</title>
 <meta name="claude:search" content="A year in review for walking, like Spotify Wrapped or Strava Year in Sport but for daily steps. Drop in an Apple Health, Garmin, Fitbit, Google Fit, Samsung Health or Health Connect export and get a footprint for every day, story cards and a shareable picture. Files are read in the browser. Bright yellow, blue and red poster look.">
-<meta name="description" content="Your year of walking, one footprint a day. Free, and your files never leave your browser.">
+<meta name="description" content="Your year of walking, one footprint a day. Free, and your step data never leaves your device.">
 <meta property="og:title" content="Steps Wrapped">
 <meta property="og:description" content="Your year of walking, one footprint a day. Works with Apple Health, Garmin and Android exports.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
@@ -27,18 +27,21 @@ option{color:#1d1712;background:#fff}[aria-pressed=true]{background:var(--ink);c
 #top header>div{flex:1 1 380px}#top header p{margin-top:10px}
 .act{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto!important}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-weight:500}.by a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
-#msg{margin-top:12px;font-weight:500}#msg.bad{color:var(--hot);font-weight:700}
+#msg{margin-top:12px;font-weight:500}#priv{display:flex;gap:10px;align-items:start;margin-top:12px}#priv svg{flex:none;margin-top:1px}
+#msg.bad{color:var(--hot);font-weight:700}
 #year{display:block;width:100%;margin-top:22px;touch-action:pan-y}#year text{font:500 13px Rubik,sans-serif;fill:var(--ink)}
 #read{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;min-height:48px}#read b{font-weight:700}
 #set{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px;align-items:end}#set label{display:grid;gap:4px;font-size:14px;font-weight:500}#set input{width:120px}
 #yrs{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){#top .by span{flex:1 0 100%}#top .act,#top .act .pick{width:100%;justify-content:center}#set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#yrs{grid-column:1/-1}#set input,#set select{width:100%}}
 body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 </style>
 <main>
 <section class="band" id="top">
-<header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p><p class="by">Created by @jounyzedan <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p></div>
+<header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p><p class="by"><span>Created by @jounyzedan</span> <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p></div>
 <div class="act"><label class="pick" for="file">Add your steps<input class="vh" id="file" type="file" multiple></label><button id="clear" hidden>Remove my data</button></div></header>
-<p id="msg" role="status">Sample data. Add an export from your watch or phone to see your own year. Your files are read on this device and never uploaded.</p>
+<p id="msg" role="status">Sample data. Add an export from your watch or phone to see your own year.</p>
+<p id="priv"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a1 1 0 0 1 1-1h1Zm3 0h6V8a3 3 0 0 0-6 0v2Z"/></svg><span><b>Your step data never leaves your device.</b> No upload, no account, no tracking.</span></p>
 <svg id="year" role="img" aria-label="A footprint for each day of the year, sized by steps"></svg>
 <div id="read"><span id="day" aria-live="polite"></span><span>Bigger foot, more steps. Solid means goal met. Red is your best day.</span></div>
 <div id="set">
@@ -51,12 +54,14 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 </section>
 
 <style>
+#cards:focus-visible{outline-offset:-3px}
 #story{background:var(--ink);color:var(--bg)}#story header .act{flex:none!important;flex-wrap:nowrap}#story header{display:flex;justify-content:space-between;align-items:center;gap:16px}#story button{border-color:currentColor;color:inherit;width:48px;padding:0;font-size:22px}
 #cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;padding-bottom:12px;scroll-behavior:smooth}
 .card{flex:0 0 min(350px,84vw);height:480px;scroll-snap-align:start;border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative}
 .card h3{font-size:18px;font-weight:700;margin:0;line-height:1.25}.card .n{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.035em}.card .n.w{font-size:44px}
 .card p{font-size:17px;line-height:1.4}.card .fill{flex:1;display:flex;align-items:end;gap:6px}.card .fill>div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;font-weight:500}
 .card i{display:block;border-radius:8px 8px 3px 3px;background:currentColor;opacity:.5;min-height:3px}.card .max i{opacity:1}
+@media(max-width:600px){#cards{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;scrollbar-width:none}.card{height:440px}}
 .card svg{flex:1;width:100%;min-height:0}
 .y{background:#ffcb2e;color:#1d1712}.b{background:#2549d8;color:#fff}.r{background:#c92613;color:#fff}.p{background:#ffb6d0;color:#4a0d28}.w{}.c{background:#fff6d8;color:#1d1712}
 </style>
@@ -78,7 +83,7 @@ body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
 <section class="band" id="how"><h2>Get your file</h2><div id="tabs" role="group" aria-label="Device"></div><ol id="guide"></ol><p id="gnote"></p>
 <div id="facts"><div><h3>Phone and watch together</h3><p>When two devices log the same hour, the higher count is used and they are never added up. Totals can differ a little from your app.</p></div>
 <div><h3>Leaving out runs</h3><p>This removes steps taken during recorded running workouts. It works with Apple Health and Garmin’s full export.</p></div>
-<div><h3>Where your data goes</h3><p>Nowhere. Daily totals are kept in this browser so you can come back to them, and “Remove my data” erases them.</p></div></div></section>
+<div><h3>Where your data goes</h3><p>Nowhere. Your file is read by this page on your own device. Step totals are kept in this browser so you can come back to them, and “Remove my data” erases them.</p></div></div></section>
 <footer class="band" id="foot"><p class="by">Steps Wrapped was created by @jounyzedan <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p><p>Not affiliated with Garmin, Apple, Strava or any other brand named here.</p></footer>
 </main>
 <script>
@@ -416,10 +421,12 @@ function render() {
   drawYear(); const t = cards(); picture(t); document.fonts?.load('900 40px Rubik').then(() => document.fonts.load('500 30px Rubik')).then(() => picture(t)).catch(() => {});
 }
 const note = (t, bad) => { $('msg').textContent = t; $('msg').classList.toggle('bad', !!bad); };
-const loaded = () => note(`Showing your steps from ${st.data.from.join(' and ')}. Your files stayed on this device.`);
+const loaded = () => note(`Showing your steps from ${st.data.from.join(' and ')}.`);
 let busy = false;
 async function add(files) {
-  if (busy || !files.length) return; busy = true;
+  if (busy || !files.length) return;
+  if (!window.DecompressionStream) return note('This browser is too old to open zip exports. Update it, or try the latest Safari, Chrome or Firefox.', true);
+  busy = true;
   try {
     const r = await readSteps([...files], (n, p) => note(`Reading ${n}${p ? `, ${Math.min(99, Math.round(p * 100))}%` : '…'}`)), o = st.data;
     if (o) { // a second import fills gaps; the higher count wins each day
