@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steps Wrapped</title>
+<meta name="claude:search" content="A year in review for walking, like Spotify Wrapped or Strava Year in Sport but for daily steps. Drop in an Apple Health, Garmin, Fitbit, Google Fit, Samsung Health or Health Connect export and get a footprint for every day, story cards and a shareable picture. Files are read in the browser. Bright yellow, blue and red poster look.">
+<meta name="description" content="Your year of walking, one footprint a day. Free, and your files never leave your browser.">
+<meta property="og:title" content="Steps Wrapped">
+<meta property="og:description" content="Your year of walking, one footprint a day. Works with Apple Health, Garmin and Android exports.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcb2e,#13235f);--ink:light-dark(#1d1712,#fff3c9);--hot:light-dark(#d92a16,#ff7a5c);--panel:light-dark(#fff6d8,#0c1845);--on:light-dark(#fff6d8,#13235f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2{font-weight:900;line-height:1.05;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(32px,5.4vw,52px)}h2{font-size:clamp(28px,4vw,40px)}p{margin:0;max-width:66ch}
+button,select,input,.pick{font:500 16px Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:8px 14px}
+button,.pick{cursor:pointer}.pick{display:inline-flex;align-items:center;background:var(--ink);color:var(--bg);font-weight:700}
+option{color:#1d1712;background:#fff}[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible,.pick:focus-within{outline:3px solid var(--hot);outline-offset:3px}[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+#top header{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+#top header>div{flex:1 1 380px}#top header p{margin-top:10px}
+.act{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto!important}
+.by{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-weight:500}.by a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+#msg{margin-top:12px;font-weight:500}#msg.bad{color:var(--hot);font-weight:700}
+#year{display:block;width:100%;margin-top:22px;touch-action:pan-y}#year text{font:500 13px Rubik,sans-serif;fill:var(--ink)}
+#read{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;min-height:48px}#read b{font-weight:700}
+#set{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:16px;align-items:end}#set label{display:grid;gap:4px;font-size:14px;font-weight:500}#set input{width:120px}
+#yrs{display:flex;gap:8px;flex-wrap:wrap}
+body.drag #top{outline:6px dashed var(--ink);outline-offset:-14px}
+</style>
+<main>
+<section class="band" id="top">
+<header><div><h1 id="title">Your year, one footprint a day</h1><p id="sub"></p><p class="by">Created by @jounyzedan <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p></div>
+<div class="act"><label class="pick" for="file">Add your steps<input class="vh" id="file" type="file" multiple></label><button id="clear" hidden>Remove my data</button></div></header>
+<p id="msg" role="status">Sample data. Add an export from your watch or phone to see your own year. Your files are read on this device and never uploaded.</p>
+<svg id="year" role="img" aria-label="A footprint for each day of the year, sized by steps"></svg>
+<div id="read"><span id="day" aria-live="polite"></span><span>Bigger foot, more steps. Solid means goal met. Red is your best day.</span></div>
+<div id="set">
+<div id="yrs" role="group" aria-label="Year"></div>
+<label>Count<select id="mode"><option value="all">All steps</option><option value="walk">Leave out runs</option></select></label>
+<label>Daily goal<input id="goal" type="number" min="500" max="100000" step="500"></label>
+<label>Distance in<select id="unit"><option value="mi">Miles</option><option value="km">Kilometres</option></select></label>
+<label>Step length, cm<input id="len" type="number" min="30" max="130" step="1"></label>
+</div>
+</section>
+
+<style>
+#story{background:var(--ink);color:var(--bg)}#story header .act{flex:none!important;flex-wrap:nowrap}#story header{display:flex;justify-content:space-between;align-items:center;gap:16px}#story button{border-color:currentColor;color:inherit;width:48px;padding:0;font-size:22px}
+#cards{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;padding-bottom:12px;scroll-behavior:smooth}
+.card{flex:0 0 min(350px,84vw);height:480px;scroll-snap-align:start;border-radius:26px;padding:26px;display:flex;flex-direction:column;gap:12px;overflow:hidden;position:relative}
+.card h3{font-size:18px;font-weight:700;margin:0;line-height:1.25}.card .n{font-size:58px;font-weight:900;line-height:1;letter-spacing:-.035em}.card .n.w{font-size:44px}
+.card p{font-size:17px;line-height:1.4}.card .fill{flex:1;display:flex;align-items:end;gap:6px}.card .fill>div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-size:13px;font-weight:500}
+.card i{display:block;border-radius:8px 8px 3px 3px;background:currentColor;opacity:.5;min-height:3px}.card .max i{opacity:1}
+.card svg{flex:1;width:100%;min-height:0}
+.y{background:#ffcb2e;color:#1d1712}.b{background:#2549d8;color:#fff}.r{background:#c92613;color:#fff}.p{background:#ffb6d0;color:#4a0d28}.w{}.c{background:#fff6d8;color:#1d1712}
+</style>
+<section class="band" id="story"><header><h2 id="sh">The story of your year</h2><div class="act"><button id="prev" aria-label="Previous card">←</button><button id="next" aria-label="Next card">→</button></div></header>
+<div id="cards" tabindex="0" aria-label="Story cards"></div></section>
+
+<style>
+#share{background:#2549d8;color:#fff}#share>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px;align-items:center}
+#share img{width:100%;height:auto;max-width:400px;border-radius:22px;display:block;justify-self:center}#share p{margin:14px 0 20px}#share button{border-color:#fff;background:#fff;color:#1b37ad;font-weight:700}
+</style>
+<section class="band" id="share"><div><div><h2>One picture to send around</h2><p>It holds the total, distance, best day, streak and all your footprints. It shows no locations and no other health data.</p><button id="save" hidden>Save picture</button><p id="smsg" role="status">On a phone, press and hold the picture to save it.</p></div><img id="shot" alt="Shareable summary of your steps" width="1080" height="1350"><canvas id="pic" width="1080" height="1350" hidden></canvas></div></section>
+
+<style>
+#how{background:var(--panel)}#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}#guide{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));padding:0;margin:0;list-style:none;counter-reset:s}
+#guide li{counter-increment:s;border-top:4px solid var(--ink);padding-top:12px}#guide li::before{content:counter(s);display:block;font-weight:900;font-size:36px;line-height:1.1}
+#gnote{margin-top:20px}#how a{color:inherit;font-weight:700}#facts{display:grid;gap:20px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:36px}#facts h3{margin:0 0 4px;font-size:18px}
+#foot{padding-block:28px}#foot p+p{margin-top:10px;font-size:14px}
+</style>
+<section class="band" id="how"><h2>Get your file</h2><div id="tabs" role="group" aria-label="Device"></div><ol id="guide"></ol><p id="gnote"></p>
+<div id="facts"><div><h3>Phone and watch together</h3><p>When two devices log the same hour, the higher count is used and they are never added up. Totals can differ a little from your app.</p></div>
+<div><h3>Leaving out runs</h3><p>This removes steps taken during recorded running workouts. It works with Apple Health and Garmin’s full export.</p></div>
+<div><h3>Where your data goes</h3><p>Nowhere. Daily totals are kept in this browser so you can come back to them, and “Remove my data” erases them.</p></div></div></section>
+<footer class="band" id="foot"><p class="by">Steps Wrapped was created by @jounyzedan <a href="https://www.instagram.com/jounyzedan/" target="_blank" rel="noopener">Instagram</a> <a href="https://strava.app.link/lwp8jwzT98b" target="_blank" rel="noopener">Strava</a></p><p>Not affiliated with Garmin, Apple, Strava or any other brand named here.</p></footer>
+</main>
+<script>
+/* Reads step exports entirely in the browser. Nothing here sends data anywhere.
+   readSteps(files, onProgress) -> { days: {dayNumber: [steps, stepsOnRuns]}, hours: {year: [[24 all],[24 on runs]]}, from: [labels] }
+   dayNumber = days since 1970-01-01 of the wall-clock date.
+   Several devices often log the same walk. Steps are summed per source and hour, and the
+   busiest source wins each hour, so a phone and a watch are not added together. */
+{
+const DAY = 864e5, HOUR = 36e5;
+const dayNum = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / DAY);
+
+class Bins {
+  constructor() { this.hour = new Map(); this.day = new Map(); this.runDay = new Map(); this.from = new Set(); }
+  addHour(src, h, n, run = 0) {
+    let m = this.hour.get(src); if (!m) this.hour.set(src, m = new Map());
+    const e = m.get(h); if (e) { e[0] += n; e[1] += run; } else m.set(h, [n, run]);
+  }
+  // start and end are wall-clock times expressed as if UTC
+  addSpan(src, a, b, n, runShare = 0) {
+    if (!(n > 0)) return;
+    if (!(b > a) || Math.floor(a / HOUR) === Math.floor((b - 1) / HOUR)) return this.addHour(src, Math.floor(a / HOUR), n, n * runShare);
+    if (b - a > 2 * DAY) return;
+    for (let t = a; t < b;) {
+      const e = Math.min(b, (Math.floor(t / HOUR) + 1) * HOUR), k = n * (e - t) / (b - a);
+      this.addHour(src, Math.floor(t / HOUR), k, k * runShare); t = e;
+    }
+  }
+  addDay(d, n) { if (n > 0 && n < 5e5) this.day.set(d, Math.max(this.day.get(d) || 0, n)); }
+  finish() {
+    const best = new Map(), days = {}, hours = {};
+    for (const m of this.hour.values()) for (const [h, e] of m) { const b = best.get(h); if (!b || e[0] > b[0]) best.set(h, e); }
+    for (const [h, [n, r]] of best) {
+      const d = Math.floor(h / 24), y = new Date(d * DAY).getUTCFullYear();
+      const t = days[d] || (days[d] = [0, 0]); t[0] += n; t[1] += r;
+      const H = hours[y] || (hours[y] = [Array(24).fill(0), Array(24).fill(0)]); H[0][h - d * 24] += n; H[1][h - d * 24] += r;
+    }
+    for (const [d, n] of this.day) { const t = days[d] || (days[d] = [0, 0]); if (n > t[0]) t[0] = n; }
+    for (const [d, r] of this.runDay) if (days[d]) days[d][1] = Math.max(days[d][1], r);
+    for (const d in days) { const t = days[d]; t[0] = Math.round(t[0]); t[1] = Math.min(t[0], Math.round(t[1])); if (!t[0]) delete days[d]; }
+    for (const y in hours) hours[y] = hours[y].map(a => a.map(Math.round));
+    return { days, hours, from: [...this.from] };
+  }
+}
+
+/* ---------- zip (streams, so multi-gigabyte Apple exports are fine) ---------- */
+const view = async (f, a, b) => new DataView(await f.slice(a, b).arrayBuffer());
+async function zipEntries(f) {
+  const s = Math.max(0, f.size - 66000), v = await view(f, s, f.size);
+  let i = v.byteLength - 22; while (i >= 0 && v.getUint32(i, true) !== 0x06054b50) i--;
+  if (i < 0) throw Error('This zip looks incomplete. Try downloading it again.');
+  let size = v.getUint32(i + 12, true), off = v.getUint32(i + 16, true);
+  if (off === 0xffffffff || size === 0xffffffff || v.getUint16(i + 10, true) === 0xffff) {
+    const at = Number(v.getBigUint64(i - 20 + 8, true)), z = await view(f, at, at + 56);
+    size = Number(z.getBigUint64(40, true)); off = Number(z.getBigUint64(48, true));
+  }
+  const c = await view(f, off, off + size), out = [], td = new TextDecoder();
+  for (let p = 0; p + 46 <= c.byteLength && c.getUint32(p, true) === 0x02014b50;) {
+    const nl = c.getUint16(p + 28, true), xl = c.getUint16(p + 30, true), cl = c.getUint16(p + 32, true);
+    const e = { method: c.getUint16(p + 10, true), csize: c.getUint32(p + 20, true), size: c.getUint32(p + 24, true), at: c.getUint32(p + 42, true),
+      name: td.decode(new Uint8Array(c.buffer, c.byteOffset + p + 46, nl)) };
+    for (let x = p + 46 + nl, end = x + xl; x + 4 <= end;) {
+      const id = c.getUint16(x, true), len = c.getUint16(x + 2, true); let q = x + 4;
+      if (id === 1) for (const k of ['size', 'csize', 'at']) if (e[k] === 0xffffffff) { e[k] = Number(c.getBigUint64(q, true)); q += 8; }
+      x += 4 + len;
+    }
+    out.push(e); p += 46 + nl + xl + cl;
+  }
+  return out;
+}
+async function zipStream(f, e) {
+  const h = await view(f, e.at, e.at + 30), s = e.at + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const raw = f.slice(s, s + e.csize).stream();
+  return e.method === 0 ? raw : raw.pipeThrough(new DecompressionStream('deflate-raw'));
+}
+
+/* ---------- Apple Health export.xml ---------- */
+const attr = (s, k) => { const i = s.indexOf(' ' + k + '="'); if (i < 0) return ''; const a = i + k.length + 3; return s.slice(a, s.indexOf('"', a)); };
+const wall = s => Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16), +s.slice(17, 19));
+async function apple(stream, total, bins, tick) {
+  const R = '<Record type="HKQuantityTypeIdentifierStepCount"', W = '<Workout workoutActivityType="HKWorkoutActivityTypeRunning"';
+  const recs = [], runs = new Map(), srcs = new Map(), rd = stream.getReader(), td = new TextDecoder();
+  let buf = '', seen = 0, last = 0;
+  const eat = end => {
+    for (const [key, fn] of [[R, s => {
+      const n = +attr(s, 'value'), a = wall(attr(s, 'startDate')), b = wall(attr(s, 'endDate')), o = attr(s, 'sourceName');
+      if (!srcs.has(o)) srcs.set(o, 'apple' + srcs.size);
+      if (n > 0 && a === a) recs.push(a, b, n, srcs.get(o));
+    }], [W, s => {
+      const a = wall(attr(s, 'startDate')), b = wall(attr(s, 'endDate')), d = Math.floor(a / DAY);
+      if (a === a) for (const k of [d - 1, d, d + 1]) { if (!runs.has(k)) runs.set(k, []); runs.get(k).push([a, b]); }
+    }]]) for (let i = buf.indexOf(key); i >= 0 && i < end; i = buf.indexOf(key, i + 1)) { const j = buf.indexOf('>', i); fn(buf.slice(i, j)); }
+  };
+  for (;;) {
+    const { done, value } = await rd.read();
+    if (value) { seen += value.length; buf += td.decode(value, { stream: true }); }
+    if (buf.length > 1 << 20 || done) {
+      const cut = done ? buf.length : buf.lastIndexOf('<');
+      if (cut > 0) { eat(cut); buf = buf.slice(cut); }
+      if (seen - last > 8e6) { last = seen; tick(total ? seen / total : 0); await new Promise(r => setTimeout(r)); }
+    }
+    if (done) break;
+  }
+  for (let i = 0; i < recs.length; i += 4) {
+    const a = recs[i], b = recs[i + 1], L = runs.get(Math.floor(a / DAY)); let share = 0;
+    if (L) for (const [x, y] of L) share = Math.max(share, b > a ? Math.max(0, Math.min(b, y) - Math.max(a, x)) / (b - a) : a >= x && a <= y ? 1 : 0);
+    bins.addSpan(recs[i + 3], a, b, recs[i + 2], share);
+  }
+  if (recs.length) bins.from.add('Apple Health');
+  return recs.length;
+}
+
+/* ---------- Android Health Connect (SQLite) ---------- */
+const SQL = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js';
+async function healthConnect(buf, bins) {
+  if (!window.initSqlJs) await new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = window.SQL_SRC || SQL; s.onload = ok;
+    s.onerror = () => no(Error('Could not load the Health Connect reader. Check your connection and try again.')); document.head.append(s);
+  });
+  const S = await window.initSqlJs(), db = new S.Database(new Uint8Array(buf)); let n = 0;
+  try {
+    const q = db.prepare('SELECT app_info_id, start_time, start_zone_offset, end_time, count FROM steps_record_table');
+    while (q.step()) { const [app, a, z, b, c] = q.get(), o = (z || 0) * 1000; bins.addSpan('hc' + app, a + o, b + o, c); n++; }
+    q.free();
+  } finally { db.close(); }
+  if (n) bins.from.add('Health Connect');
+  return n;
+}
+
+/* ---------- CSV and JSON ---------- */
+function rows(t) {
+  t = t.replace(/^\uFEFF/, '');
+  const head = t.slice(0, 2000), sep = [',', ';', '\t'].sort((a, b) => head.split(b).length - head.split(a).length)[0];
+  const out = []; let r = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (q) { if (x === '"') { if (t[i + 1] === '"') { c += x; i++; } else q = false; } else c += x; }
+    else if (x === '"') q = true; else if (x === sep) { r.push(c); c = ''; }
+    else if (x === '\n') { r.push(c.replace(/\r$/, '')); out.push(r); r = []; c = ''; } else c += x;
+  }
+  if (c || r.length) { r.push(c); out.push(r); }
+  return out;
+}
+const num = s => typeof s === 'number' ? s : +String(s ?? '').trim().replace(/[,\s\u00a0'](?=\d{3}\b)/g, '').replace(/\.(?=\d{3}$)/, '');
+const local = t => { const d = new Date(t); return isNaN(d) ? null : { d: dayNum(d.getFullYear(), d.getMonth() + 1, d.getDate()), h: d.getHours() }; };
+function when(v, dmy) {
+  if (v && typeof v === 'object') v = v.date;
+  const s = String(v ?? '').trim(); let m;
+  if (/^\d{12,13}$/.test(s)) return { d: Math.floor(+s / DAY), h: 0 };
+  if (m = s.match(/^(\d{4})[-/.](\d\d?)[-/.](\d\d?)(?:[T ](\d\d?):(\d\d).*)?$/)) return m[4] && /Z$|\+00:?00$/.test(s) ? local(s) : { d: dayNum(+m[1], +m[2], +m[3]), h: +(m[4] || 0) };
+  if (m = s.match(/^(\d\d?)[-/.](\d\d?)[-/.](\d{4}|\d\d)(?:[ ,T]+(\d\d?):.*)?$/)) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return { d: dmy ? dayNum(y, +m[2], +m[1]) : dayNum(y, +m[1], +m[2]), h: +(m[4] || 0) }; }
+  return /[a-z]/i.test(s) && /\b\d{4}\b/.test(s) ? local(s) : null;
+}
+function csv(name, text, bins) {
+  const T = rows(text), samsung = /shealth/i.test(name), fit = name.match(/(\d{4})-(\d\d)-(\d\d)\.csv$/);
+  const isD = /^(.*\.)?(day_time|date|day|calendar_?date|timestamp|date_?time|start[ _]?(time|date))$/i;
+  const isS = /^(.*\.)?(step_?count|step count|steps|total[ _]?steps|steps? \(?count\)?|actual)$/i;
+  const at = T.slice(0, 5).findIndex(r => r.some(c => isD.test(c.trim())) && r.some(c => isS.test(c.trim()) || samsung && /(^|\.)count$/i.test(c.trim())));
+  if (at < 0) return 0;
+  const H = T[at].map(c => c.trim()); let dc = H.findIndex(c => /day_time$/i.test(c)); if (dc < 0) dc = H.findIndex(c => isD.test(c));
+  let sc = H.findIndex(c => isS.test(c)); if (sc < 0) sc = H.findIndex(c => /(^|\.)count$/i.test(c));
+  const src = H.findIndex(c => /^data[ _]?source$/i.test(c)), body = T.slice(at + 1).filter(r => r.length > Math.max(dc, sc));
+  const google = /\/Fit\/|daily activity metrics/i.test(name), label = samsung ? 'Samsung Health' : google ? 'Google Fit' : /^(.*\/)?steps_\d{4}/i.test(name) ? 'Fitbit' : 'CSV file';
+  let n = 0;
+  if (fit && /^start/i.test(H[dc]) && /^\d\d?:/.test(body[0]?.[dc] || '')) {
+    const d = dayNum(+fit[1], +fit[2], +fit[3]);
+    for (const r of body) { const v = num(r[sc]); if (v > 0) { bins.addHour('fit', d * 24 + parseInt(r[dc]), v); n++; } }
+  } else {
+    const dmy = body.some(r => +(r[dc].match(/^(\d\d?)[-/.]\d\d?[-/.]\d{2,4}/) || [])[1] > 12);
+    const L = body.map(r => [when(r[dc], dmy), num(r[sc]), src < 0 ? '' : r[src]]).filter(r => r[0] && r[1] > 0);
+    const hourly = !samsung && L.some(r => r[0].h);
+    for (const [w, v, s] of L) { hourly ? bins.addHour(label + s, w.d * 24 + w.h, v) : bins.addDay(w.d, v); n++; }
+  }
+  if (n) bins.from.add(label);
+  return n;
+}
+function json(name, text, bins) {
+  const J = JSON.parse(text); let n = 0, label = 'JSON file';
+  if (Array.isArray(J) && J[0] && 'dateTime' in J[0] && 'value' in J[0]) {
+    if (!/steps/i.test(name)) return 0;
+    for (const r of J) { // Fitbit writes these in UTC
+      const m = String(r.dateTime).match(/^(\d\d)\/(\d\d)\/(\d\d) (\d\d):(\d\d)/), v = num(r.value);
+      if (m && v > 0) { const w = local(Date.UTC(2000 + +m[3], m[1] - 1, +m[2], +m[4], +m[5])); bins.addHour('fitbit', w.d * 24 + w.h, v); n++; }
+    }
+    label = 'Fitbit';
+  } else {
+    const walk = (o, key) => {
+      if (Array.isArray(o)) return o.forEach(x => walk(x, key));
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.activityType === 'string') {
+        if (/run/i.test(o.activityType) && o.steps > 0) { const w = when(Math.round(o.startTimeLocal)); if (w) bins.runDay.set(w.d, (bins.runDay.get(w.d) || 0) + o.steps); n++; label = 'Garmin'; }
+        return;
+      }
+      const w = when(o.calendarDate ?? o.date ?? o.day), v = num(o.totalSteps ?? o.steps ?? o.stepCount ?? (/STEPS$/.test(key) ? o.value : NaN));
+      if (w && v > 0) { bins.addDay(w.d, v); n++; if (o.calendarDate) label = 'Garmin'; return; }
+      for (const k in o) walk(o[k], k);
+    };
+    walk(J, '');
+  }
+  if (n) bins.from.add(label);
+  return n;
+}
+
+/* ---------- entry point ---------- */
+const WANT = /UDSFile[^/]*\.json$|summarizedActivities\.json$|\/steps-[^/]*\.json$|\/steps_[^/]*\.csv$|\/Fit\/.*\.csv$|daily activity metrics.*\.csv$|step_daily_trend[^/]*\.csv$|pedometer_day_summary[^/]*\.csv$/i;
+window.readSteps = async (files, tick = () => {}) => {
+  const bins = new Bins(), seen = new Set(); let n = 0, note = '';
+  const one = async (name, size, stream, zipped) => {
+    const text = async () => new Response(await stream()).text();
+    if (/\.xml$/i.test(name) && !/cda/i.test(name)) return apple(await stream(), size, bins, p => tick(name, p));
+    if (/\.db$/i.test(name)) return healthConnect(await new Response(await stream()).arrayBuffer(), bins);
+    if (zipped && !WANT.test('/' + name)) return 0;
+    if (/\.csv$|\.tsv$|\.txt$/i.test(name)) { const t = await text(); if (/^"?Steps"?,.*(Current|Actual)/i.test(t) || /^(mon|tue|wed|thu|fri|sat|sun)[a-z.]*,\d/im.test(t)) note = 'That Garmin report lists weekdays without dates, so it can’t be placed in a year. Use Garmin’s full data export instead.'; return csv(name, t, bins); }
+    if (/\.json$/i.test(name)) return json(name, await text(), bins);
+    return 0;
+  };
+  for (const f of files) {
+    const id = f.name + f.size; if (seen.has(id)) continue; seen.add(id);
+    tick(f.name, 0);
+    if (/\.zip$/i.test(f.name)) {
+      const E = await zipEntries(f); let k = 0;
+      for (const e of E) { tick(f.name, k++ / E.length); if (/\.(xml|db|csv|json)$/i.test(e.name)) n += await one(e.name, e.size, () => zipStream(f, e), true); }
+    } else n += await one(f.name, f.size, () => f.stream(), false);
+  }
+  const out = bins.finish();
+  if (!Object.keys(out.days).length) throw Error(note || 'No steps found in that file. Check the export guide below for the right one.');
+  return out;
+};
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), DAY = 864e5, KEY = 'steps-wrapped-1';
+const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), WD = 'Sun Mon Tue Wed Thu Fri Sat'.split(' '), WDL = 'Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+const dn = (y, m, d) => Math.round(Date.UTC(y, m, d) / DAY), date = d => new Date(d * DAY), fmt = n => Math.round(n).toLocaleString('en-US');
+const now = new Date(), today = dn(now.getFullYear(), now.getMonth(), now.getDate());
+const long = d => { const x = date(d); return `${WDL[x.getUTCDay()]}, ${MON[x.getUTCMonth()]} ${x.getUTCDate()}`; };
+
+function sample() {
+  const y = now.getMonth() ? now.getFullYear() : now.getFullYear() - 1, days = {}, hours = {}; let s = 7;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, H = [0,0,0,0,0,1,4,9,10,5,4,6,9,6,4,5,7,11,10,6,3,2,1,0], tot = [0, 0];
+  for (let d = dn(y, 0, 1); d < Math.min(today, dn(y + 1, 0, 1)); d++) {
+    const x = date(d), m = x.getUTCMonth(), w = x.getUTCDay(); let n = (6200 + 2600 * Math.sin((m - 2) / 11 * Math.PI)) * (w === 6 ? 1.45 : w === 0 ? 1.1 : 1) * (.55 + rnd() * .85), r = 0;
+    if (m === 8 && x.getUTCDate() > 8 && x.getUTCDate() < 19) n += 7500; if (m === 8 && x.getUTCDate() === 13) n = 31482;
+    if (w === 3 && rnd() > .35) { r = 5200 + rnd() * 1800; n += r; }
+    days[d] = [Math.round(n), Math.round(r)]; tot[0] += n; tot[1] += r;
+  }
+  const S = H.reduce((a, b) => a + b); hours[y] = [H.map((h, i) => tot[0] * h / S), H.map((h, i) => i === 18 ? tot[1] * .3 : 0)];
+  return { days, hours, from: [] };
+}
+let st = { data: null, year: null, mode: 'all', goal: 8000, unit: 'mi', len: 74 }, demo = sample();
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+const D = () => st.data || demo;
+const years = () => [...new Set(Object.keys(D().days).map(d => date(+d).getUTCFullYear()))].sort((a, b) => a - b);
+function pickYear() { const Y = years(), l = Y.at(-1), n = Object.keys(D().days).filter(d => date(+d).getUTCFullYear() === l).length; return n < 31 && Y.includes(l - 1) ? l - 1 : l; }
+
+function stats() {
+  const y = st.year, L = [], walk = st.mode === 'walk', a = dn(y, 0, 1), z = Math.min(dn(y, 11, 31), today);
+  for (let d = a; d <= z; d++) { const v = D().days[d]; L.push([d, v ? v[0] - (walk ? v[1] : 0) : 0]); }
+  const on = L.filter(x => x[1] > 0), total = on.reduce((s, x) => s + x[1], 0), best = on.reduce((b, x) => x[1] > b[1] ? x : b, [a, 0]), avg = total / (on.length || 1);
+  const mon = MON.map((_, m) => { const q = on.filter(x => date(x[0]).getUTCMonth() === m); return q.reduce((s, x) => s + x[1], 0) / (q.length || 1); });
+  const wd = WD.map((_, w) => { const q = on.filter(x => date(x[0]).getUTCDay() === w); return q.reduce((s, x) => s + x[1], 0) / (q.length || 1); });
+  let run = 0, streak = 0, end = a; for (const [d, n] of L) { run = n >= st.goal ? run + 1 : 0; if (run > streak) { streak = run; end = d; } }
+  const h = D().hours[y], hrs = h && h[0].map((v, i) => Math.max(0, v - (walk ? h[1][i] : 0))), ht = hrs ? hrs.reduce((s, v) => s + v, 0) : 0;
+  const km = total * st.len / 1e5;
+  return { y, a, z, L, on, total, best, avg, mon, wd, streak, end, hrs: ht > total * .5 ? hrs : null, km, hit: on.filter(x => x[1] >= st.goal).length, sofar: z < dn(y, 11, 31) };
+}
+const dist = km => st.unit === 'km' ? fmt(km) + ' km' : fmt(km / 1.609344) + ' mi';
+const ROUTES = [[42.2, 'a marathon'], [780, 'the Camino Francés across Spain'], [1407, 'the road from Land’s End to John o’ Groats'], [3536, 'the full Appalachian Trail'], [4265, 'the full Pacific Crest Trail']];
+function route(km) {
+  const r = [...ROUTES].reverse().find(r => r[0] <= km), nx = ROUTES.find(r => r[0] > km); if (!r) return `${Math.round(km / 42.2 * 100)}% of a marathon.`;
+  const k = km / r[0]; return `${k >= 1.95 ? `Enough for ${r[1]}, ${k < 10 ? k.toFixed(1) : Math.round(k)} times over.` : `Further than ${r[1]}.`}${nx ? ` You’re ${Math.round(km / nx[0] * 100)}% of the way to ${nx[1]}.` : ''}`;
+}
+function type(s) {
+  const we = (s.wd[0] + s.wd[6]) / 2, wk = (s.wd[1] + s.wd[2] + s.wd[3] + s.wd[4] + s.wd[5]) / 5, r = we / (wk || 1), sd = Math.sqrt(s.on.reduce((t, x) => t + (x[1] - s.avg) ** 2, 0) / (s.on.length || 1)) / s.avg;
+  if (sd < .28) return ['The Metronome', `Most of your days land close to ${fmt(s.avg)} steps, whatever the calendar says.`];
+  if (r > 1.15) return ['Weekend Wanderer', `You walk ${Math.round((r - 1) * 100)}% more on weekend days than on weekdays.`];
+  if (r < .85) return ['Weekday Strider', `Your weekdays beat your weekends by ${Math.round((1 / r - 1) * 100)}%.`];
+  if (s.best[1] > s.avg * 3.5) return ['Big Day Explorer', `Your best day was ${(s.best[1] / s.avg).toFixed(1)} times your average.`];
+  return ['Everyday Roamer', 'Weekday or weekend, you keep moving about the same amount.'];
+}
+
+/* A sole pointing right, 44 long by 20 wide, centred on 0,0 */
+const SOLE = 'M22 0C22 6 16 9 9 8C3 7 0 5 -4 5L-4 -5C-1 -5 2 -8 9 -8C16 -8 22 -6 22 0ZM-8 -5L-8 5C-15 6 -21 4 -21 0C-21 -4 -15 -6 -8 -5Z';
+const place = (s, X0, W, Y0, rowH, half) => { // half: two rows a month, for narrow spaces
+  const cw = W / (half ? 16 : 31), mx = Math.max(s.best[1], 1);
+  return s.L.filter(x => x[1] > 0).map(([d, n]) => { const x = date(d), j = x.getUTCDate() - 1, i = half ? j % 16 : j, row = half ? x.getUTCMonth() * 2 + (j > 15) : x.getUTCMonth(); return { d, n, x: X0 + cw * (i + .5), y: Y0 + rowH * (row + .5) + (i % 2 ? 1 : -1) * rowH * .17, k: Math.max(.22, Math.sqrt(n / mx)) * Math.min(cw * 1.25, rowH * (half ? 1.65 : .95)) / 44, best: d === s.best[0], hit: n >= st.goal }; });
+};
+let S, feet = [];
+function drawYear() {
+  const el = $('year'), w = el.clientWidth; if (!w || !S) return;
+  const lx = 38, half = w < 620, rh = half ? 21 : Math.min(36, w / 26), h = rh * (half ? 24 : 12) + 6; el.setAttribute('viewBox', `0 0 ${w} ${h}`); el.style.height = h + 'px';
+  feet = place(S, lx, w - lx, 3, rh, half);
+  el.innerHTML = MON.map((m, i) => `<text x="0" y="${3 + rh * ((half ? i * 2 : i) + .5) + 5}">${m}</text>`).join('') + feet.map(f => `<path d="${SOLE}" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) scale(${(f.best ? Math.max(f.k, .3) : f.k).toFixed(3)})" fill="var(${f.best ? '--hot' : '--ink'})" opacity="${f.best || f.hit ? 1 : .42}"/>`).join('');
+}
+const say = (d, n) => { $('day').innerHTML = `<b>${long(d)}</b>: ${fmt(n)} steps`; };
+const near = e => { const r = $('year').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = null, m = 1e9; for (const f of feet) { const q = (f.x - x) ** 2 + (f.y - y) ** 2; if (q < m) { m = q; b = f; } } if (b) say(b.d, b.n); };
+$('year').addEventListener('pointermove', near); $('year').addEventListener('pointerdown', near);
+
+const bars = (v, lab, every = 1) => { const m = Math.max(...v, 1), k = v.indexOf(Math.max(...v)); return `<div class="fill">${v.map((x, i) => `<div class="${i === k ? 'max' : ''}"><i style="height:${x / m * 88}%"></i>${i % every ? '&nbsp;' : lab[i]}</div>`).join('')}</div>`; };
+function cards() {
+  const s = S, t = type(s), bm = s.mon.indexOf(Math.max(...s.mon)), bw = s.wd.indexOf(Math.max(...s.wd)), hr = i => i === 0 ? 'midnight' : i === 12 ? 'noon' : i < 12 ? i + ' am' : i - 12 + ' pm';
+  const big = n => `<svg viewBox="-26 -16 52 32" aria-hidden="true"><path d="${SOLE}" fill="currentColor" transform="rotate(-24) scale(.95)"/></svg>`;
+  const C = [
+    ['y', `<h3>${s.sofar ? 'So far in' : 'In'} ${s.y} you took</h3><div class="n">${fmt(s.total)}</div><p>steps${st.mode === 'walk' ? ', not counting runs' : ''}. That’s ${fmt(s.avg)} on an average day.</p>${big()}`],
+    ['b', `<h3>End to end, that’s about</h3><div class="n">${dist(s.km)}</div><p>${route(s.km)}</p><p>At an easy 100 steps a minute, you spent roughly ${fmt(s.total / 6000)} hours on your feet.</p>${big()}`],
+    ['r', `<h3>Your biggest day</h3><div class="n">${fmt(s.best[1])}</div><p>steps on ${long(s.best[0])}, ${(s.best[1] / s.avg).toFixed(1)} times your average. About ${dist(s.best[1] * st.len / 1e5)} in one day.</p>${big()}`],
+    ['p', `<h3>Your strongest month</h3><div class="n">${'January February March April May June July August September October November December'.split(' ')[bm]}</div><p>${fmt(s.mon[bm])} steps a day on average.</p>${bars(s.mon, [...'JFMAMJJASOND'])}`],
+    ['c', `<h3>Your walking day of the week</h3><div class="n">${WDL[bw]}</div><p>${fmt(s.wd[bw])} steps on average.</p>${bars(s.wd, WD)}`],
+    s.hrs && ['b', `<h3>Your busiest hour</h3><div class="n">${hr(s.hrs.indexOf(Math.max(...s.hrs)))}</div><p>More steps start here than at any other time of day.</p>${bars(s.hrs, s.hrs.map((_, i) => i), 6)}`],
+    ['y', `<h3>Longest streak at ${fmt(st.goal)} steps</h3><div class="n">${s.streak} ${s.streak === 1 ? 'day' : 'days'}</div><p>${s.streak ? `${MON[date(s.end - s.streak + 1).getUTCMonth()]} ${date(s.end - s.streak + 1).getUTCDate()} to ${MON[date(s.end).getUTCMonth()]} ${date(s.end).getUTCDate()}. ` : ''}You reached the goal on ${s.hit} of ${s.on.length} days with data.</p>${big()}`],
+    ['r', `<h3>Your walking type</h3><div class="n">${t[0]}</div><p>${t[1]}</p>${big()}`]].filter(Boolean);
+  $('cards').innerHTML = C.map(([c, h]) => `<article class="card ${c}">${h}</article>`).join('');
+  for (const n of $('cards').querySelectorAll('.n')) { let f = 58; while (n.scrollWidth > n.clientWidth && f > 28) n.style.fontSize = (f -= 3) + 'px'; }
+  return t;
+}
+function picture(t) {
+  const s = S, g = $('pic').getContext('2d'), P = new Path2D(SOLE), F = (w, z) => g.font = `${w} ${z}px Rubik, system-ui, sans-serif`;
+  g.fillStyle = '#ffcb2e'; g.fillRect(0, 0, 1080, 1350); g.fillStyle = '#1d1712'; F(700, 38); g.fillText(`My ${s.y} in steps${st.data ? '' : ' (sample)'}`, 64, 100);
+  let z = 190; do F(900, z -= 4); while (g.measureText(fmt(s.total)).width > 952); g.fillText(fmt(s.total), 58, 270);
+  for (const f of place(s, 64, 952, 312, 27.5, true)) { g.save(); g.translate(f.x, f.y); g.scale(f.k, f.k); g.globalAlpha = f.best || f.hit ? 1 : .42; g.fillStyle = f.best ? '#d92a16' : '#1d1712'; g.fill(P); g.restore(); }
+  g.fillStyle = '#1d1712'; g.fillRect(0, 990, 1080, 360);
+  [['Distance', dist(s.km)], ['Best day', fmt(s.best[1])], ['Longest streak', s.streak + (s.streak === 1 ? ' day' : ' days')], ['Walking type', t[0]]].forEach(([a, b], i) => { const x = i % 2 ? 560 : 64, y = i < 2 ? 1066 : 1220; g.fillStyle = '#ffcb2e'; F(500, 30); g.fillText(a, x, y); g.fillStyle = '#fff6d8'; let q = 60; do F(900, q -= 2); while (g.measureText(b).width > 456); g.fillText(b, x, y + 62); });
+  $('shot').src = $('pic').toDataURL('image/png');
+}
+function render() {
+  if (!years().includes(st.year)) st.year = pickYear();
+  S = stats();
+  const runs = Object.entries(D().days).some(([d, v]) => v[1] && date(+d).getUTCFullYear() === st.year); $('mode').disabled = !runs; if (!runs && st.mode === 'walk') { st.mode = 'all'; S = stats(); }
+  for (const k of ['mode', 'goal', 'unit', 'len']) if (document.activeElement !== $(k)) $(k).value = st[k];
+  $('title').textContent = st.data ? `${fmt(S.total)} steps in ${S.y}, one footprint a day` : 'Your year, one footprint a day';
+  $('sub').textContent = S.sofar ? 'The year isn’t over yet, so these numbers can still grow.' : '';
+  $('yrs').innerHTML = years().slice(-8).map(y => `<button aria-pressed="${y === st.year}" data-y="${y}">${y}</button>`).join('');
+  $('clear').hidden = !st.data; $('sh').textContent = `The story of your ${S.y}`; say(...S.best);
+  drawYear(); const t = cards(); picture(t); document.fonts?.load('900 40px Rubik').then(() => document.fonts.load('500 30px Rubik')).then(() => picture(t)).catch(() => {});
+}
+const note = (t, bad) => { $('msg').textContent = t; $('msg').classList.toggle('bad', !!bad); };
+const loaded = () => note(`Showing your steps from ${st.data.from.join(' and ')}. Your files stayed on this device.`);
+let busy = false;
+async function add(files) {
+  if (busy || !files.length) return; busy = true;
+  try {
+    const r = await readSteps([...files], (n, p) => note(`Reading ${n}${p ? `, ${Math.min(99, Math.round(p * 100))}%` : '…'}`)), o = st.data;
+    if (o) { // a second import fills gaps; the higher count wins each day
+      for (const d in o.days) if (!r.days[d] || o.days[d][0] > r.days[d][0]) r.days[d] = o.days[d];
+      const sum = h => h ? h[0].reduce((a, b) => a + b, 0) : 0; for (const y in o.hours) if (sum(o.hours[y]) > sum(r.hours[y])) r.hours[y] = o.hours[y];
+      r.from = [...new Set([...o.from, ...r.from])];
+    }
+    st.data = r; st.year = pickYear(); render(); keep(); loaded(); $('cards').scrollLeft = 0;
+  } catch (e) { note(e.message || 'That file could not be read.', true); }
+  busy = false;
+}
+$('file').addEventListener('change', async e => { await add(e.target.files); e.target.value = ''; });
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); add(e.dataTransfer.files); });
+$('clear').onclick = () => { st.data = null; st.year = null; try { localStorage.removeItem(KEY); } catch {} render(); note('Your data is removed from this browser. This is sample data again.'); };
+$('yrs').onclick = e => { const y = e.target.dataset.y; if (y) { st.year = +y; render(); keep(); } };
+for (const k of ['mode', 'unit']) $(k).onchange = e => { st[k] = e.target.value; render(); keep(); };
+for (const k of ['goal', 'len']) $(k).onchange = e => { const i = e.target, v = Math.min(+i.max, Math.max(+i.min, +i.value || (k === 'goal' ? 8000 : 74))); st[k] = i.value = v; render(); keep(); };
+const go = n => $('cards').scrollBy({ left: n * ($('cards').firstElementChild.offsetWidth + 16) });
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+$('cards').addEventListener('keydown', e => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); go(n); } });
+
+const G = [
+  ['Apple Health', ['On your iPhone, open Health and tap your picture.', 'Tap Export All Health Data and wait. It can take a few minutes.', 'Save the zip to Files, then add it here without unzipping.'], 'Includes Apple Watch, and any Garmin or other app that shares steps with Apple Health.'],
+  ['Garmin', ['Sign in at <a href="https://www.garmin.com/account/datamanagement/">garmin.com/account/datamanagement</a> and choose Export Your Data.', 'Wait for the email with your download link.', 'Add the whole zip here.'], 'Don’t want to wait? If Garmin Connect already shares steps with Apple Health or Health Connect, use that export instead.'],
+  ['Health Connect', ['On Android 14 or later, open Settings and search for Health Connect.', 'Go to Manage data, Backup and restore, Scheduled export and turn it on.', 'When Health Connect.zip appears in your Drive, add it here.'], 'Covers Android watches and apps that sync to Health Connect. It may only hold recent months if you connected them recently.'],
+  ['Samsung Health', ['In Samsung Health, open Settings and choose Download personal data.', 'Find the folder on your phone, under Download, Samsung Health.', 'Add the file with step_daily_trend in its name.'], 'Works for Galaxy Watch and phone steps.'],
+  ['Fitbit and Google Fit', ['Open <a href="https://takeout.google.com">takeout.google.com</a> and deselect everything.', 'Select Fitbit or Google Health, or Fit, and create the export.', 'Add the zip from the email here.'], 'If Google splits the export into several zips, add them all together.'],
+  ['Spreadsheet', ['Make a CSV with two columns.', 'Name them date and steps, with dates like 2026-03-14.', 'Add the file here.'], 'Handy for any other tracker.']];
+let tab = 0; const guide = () => { $('tabs').innerHTML = G.map((g, i) => `<button aria-pressed="${i === tab}" data-i="${i}">${g[0]}</button>`).join(''); $('guide').innerHTML = G[tab][1].map(x => `<li>${x}</li>`).join(''); $('gnote').textContent = G[tab][2]; };
+$('tabs').onclick = e => { if (e.target.dataset.i) { tab = +e.target.dataset.i; guide(); $('tabs').children[tab].focus(); } }; guide();
+
+if (!window.claude) { // hosted as an ordinary website
+  $('save').hidden = false; $('smsg').textContent = '';
+  $('save').onclick = () => $('pic').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `steps-wrapped-${S.y}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('smsg').textContent = 'Saved. If nothing happened, press and hold the picture.'; });
+}
+window.claude?.use?.('downloads').then(dl => { if (!dl) return; $('save').hidden = false; $('smsg').textContent = '';
+  $('save').onclick = () => $('pic').toBlob(async b => { try { await dl.save({ filename: `steps-wrapped-${S.y}.png`, data: b }); $('smsg').textContent = 'Saved.'; } catch { $('smsg').textContent = 'Not saved. You can also press and hold the picture, or right-click it.'; } }); }).catch(() => {});
+const start = o => { try { const s = o?.st || JSON.parse(localStorage.getItem(KEY)); if (s) st = { ...st, ...s }; } catch {} render(); if (st.data) loaded(); };
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ st })); render(); hot?.ready ? hot.ready(start) : start(hot?.data);
+const ro = new ResizeObserver(drawYear); ro.observe($('year'));
+}
+</script></body></html>
